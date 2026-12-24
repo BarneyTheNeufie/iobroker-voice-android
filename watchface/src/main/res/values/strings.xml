@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slot_oben">Oben (Wetter)</string>
+    <string name="slot_oben_links">Oben links (Puls)</string>
+    <string name="slot_oben_rechts">Oben rechts (Stress)</string>
+    <string name="slot_unten_rechts">Unten rechts (Schritte)</string>
+    <string name="slot_unten_links">Unten links (Akku)</string>
+    <string name="slot_kreis_links">Kreis links</string>
+    <string name="slot_kreis_rechts">Kreis rechts</string>
+    <string name="slot_datum">Datum</string>
+    <string name="cfg_balken">Farbe Balken und Symbole</string>
+    <string name="cfg_zeit">Farbe Uhrzeit</string>
+    <string name="cfg_text">Farbe Texte</string>
+    <string name="cfg_glow">Farbe Hintergrund</string>
+    <string name="farbe_blau">Blau</string>
+    <string name="farbe_eisblau">Eisblau</string>
+    <string name="farbe_tuerkis">Türkis</string>
+    <string name="farbe_gruen">Grün</string>
+    <string name="farbe_limette">Limette</string>
+    <string name="farbe_gelb">Gelb</string>
+    <string name="farbe_orange">Orange</string>
+    <string name="farbe_rot">Rot</string>
+    <string name="farbe_pink">Pink</string>
+    <string name="farbe_violett">Violett</string>
+    <string name="farbe_gold">Gold</string>
+    <string name="farbe_weiss">Weiß</string>
+    <string name="farbe_grau">Grau</string>
+    <string name="farbe_schwarz">Schwarz</string>
+</resources>

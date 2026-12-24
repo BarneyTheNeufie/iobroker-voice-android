@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="450" height="450">
+    <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+    <Metadata key="PREVIEW_TIME" value="10:08:30" />
+
+    <Scene backgroundColor="#FF020814">
+
+        <!-- Hintergrund-Verlauf / dezenter blauer Ring -->
+        <PartDraw x="0" y="0" width="450" height="450">
+            <Ellipse x="8" y="8" width="434" height="434">
+                <Stroke color="#FF1E4C8A" thickness="3" />
+            </Ellipse>
+            <Ellipse x="24" y="24" width="402" height="402">
+                <Stroke color="#FF0B1E3D" thickness="18" />
+            </Ellipse>
+        </PartDraw>
+
+        <!-- Oberer Bogen-Text / Platzhalter (z. B. Wetter / PV) -->
+        <ComplicationSlot
+            x="105" y="48" width="240" height="58"
+            slotId="1"
+            name="Oberer Sensor"
+            displayName="Oben"
+            supportedTypes="SHORT_TEXT LONG_TEXT">
+            <DefaultProviderPolicy
+                defaultSystemProvider="DAY_AND_DATE"
+                defaultSystemProviderType="SHORT_TEXT" />
+            <Complication type="SHORT_TEXT">
+                <PartText x="0" y="0" width="240" height="58">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="22" color="#FFBFD9FF">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+
+        <!-- Linker runder Complication-Slot (ioBroker Sensor 1) -->
+        <ComplicationSlot
+            x="34" y="156" width="106" height="106"
+            slotId="2"
+            name="Sensor Links"
+            displayName="Links"
+            supportedTypes="SHORT_TEXT RANGED_VALUE">
+            <BoundingOval x="0" y="0" width="106" height="106" />
+            <DefaultProviderPolicy
+                defaultSystemProvider="STEP_COUNT"
+                defaultSystemProviderType="SHORT_TEXT" />
+            <Complication type="SHORT_TEXT">
+                <PartDraw x="0" y="0" width="106" height="106">
+                    <Ellipse x="2" y="2" width="102" height="102">
+                        <Fill color="#FF07162E" />
+                        <Stroke color="#FF4DA3FF" thickness="2" />
+                    </Ellipse>
+                </PartDraw>
+                <PartText x="8" y="28" width="90" height="50">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFFFFFFF">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+
+        <!-- Rechter runder Complication-Slot (ioBroker Sensor 2) -->
+        <ComplicationSlot
+            x="310" y="156" width="106" height="106"
+            slotId="3"
+            name="Sensor Rechts"
+            displayName="Rechts"
+            supportedTypes="SHORT_TEXT RANGED_VALUE">
+            <BoundingOval x="0" y="0" width="106" height="106" />
+            <DefaultProviderPolicy
+                defaultSystemProvider="WATCH_BATTERY"
+                defaultSystemProviderType="SHORT_TEXT" />
+            <Complication type="SHORT_TEXT">
+                <PartDraw x="0" y="0" width="106" height="106">
+                    <Ellipse x="2" y="2" width="102" height="102">
+                        <Fill color="#FF07162E" />
+                        <Stroke color="#FF4DA3FF" thickness="2" />
+                    </Ellipse>
+                </PartDraw>
+                <PartText x="8" y="28" width="90" height="50">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFFFFFFF">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+
+        <!-- MITTE: Barney-Logo als 1-Tap-Mikrofon-Button -->
+        <PartDraw x="148" y="132" width="154" height="154">
+            <Ellipse x="0" y="0" width="154" height="154">
+                <Stroke color="#FF4DA3FF" thickness="5" />
+            </Ellipse>
+        </PartDraw>
+        <PartImage x="155" y="139" width="140" height="140">
+            <Image resource="logo_blau" />
+            <Launch target="de.barneytheneufie.iobrokervoice" />
+        </PartImage>
+
+        <!-- Digitale Uhrzeit (Stunde:Minute:Sekunde) -->
+        <DigitalClock x="45" y="302" width="360" height="72">
+            <TimeText
+                format="HH:mm:ss"
+                hourFormat="SYNC_TO_DEVICE"
+                align="CENTER"
+                x="0" y="0" width="360" height="72">
+                <Font family="SYNC_TO_DEVICE" size="58" weight="BOLD" color="#FF5EB0FF" />
+            </TimeText>
+        </DigitalClock>
+
+        <!-- Datum darunter (z. B. 28 MO) -->
+        <PartText x="125" y="372" width="200" height="36">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#FFE6F0FF">
+                    <Template>%s %s<Parameter expression="[DAY]" /><Parameter expression="[DAY_OF_WEEK_S]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+
+    </Scene>
+</WatchFace>

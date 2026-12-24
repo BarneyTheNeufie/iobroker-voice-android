@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFaceInfo>
+    <Preview value="@drawable/logo_blau" />
+    <Category value="CATEGORY_DIGITAL" />
+    <AvailableInRetail value="false" />
+    <MultipleInstancesAllowed value="false" />
+    <Editable value="true" />
+</WatchFaceInfo>
