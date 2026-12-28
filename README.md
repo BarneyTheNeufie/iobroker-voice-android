@@ -8,12 +8,19 @@ Eigenes Android-Studio-Projekt zur schnellen Sprachsteuerung eines ioBroker-Smar
 * **Standard-Datenpunkt:** `voicecontrol.0.command`
 
 ## Module
-* **`mobile`** – Begleit-App für das Smartphone zum Einstellen und Synchronisieren der ioBroker-Basis-URL (`baseUrl`) und des Ziel-Datenpunkts an die Uhr.
-* **`wear`** – Eigenständige Wear-OS-App zur Spracheingabe und Übertragung des Befehls an ioBroker (`rest-api`, Standard-Port `8093`).
-* **`watchface`** – Eigenes Watchface mit Direkt-Start für die Spracheingabe.
+* **`mobile`** – Handy-App mit großem Sprachbutton; unter "Einstellungen" werden ioBroker-URL und Datenpunkt gesetzt und an die Uhr übertragen.
+* **`wear`** – Uhr-App. Ein Tipp auf das Logo im Watchface startet direkt die Spracheingabe, danach kurze Rückmeldung mit Vibration (1x = ausgeführt, 2x = nicht ausgeführt).
+* **`watchface`** – Zwei Zifferblätter als Build-Varianten: `voll` (Wetter und Sensoren) und `klassik`.
+
+## Bauen in Android Studio
+Unter **Build Variants** beim Modul `watchface` `vollDebug` oder `klassikDebug` wählen und starten. Beide können gleichzeitig auf der Uhr installiert sein.
 
 ## Funktionsweise
-1. Auf der Uhr wird die Spracheingabe gestartet und ein Befehl gesprochen (z. B. *„Tannenbaum an“*, *„Tannenbaum aus“* oder *„Tannenbaum“*).
-2. Die `wear`-App sendet den Text per HTTP-`GET` an die konfigurierte ioBroker-`rest-api`:
-   ```text
-   http://<IOBROKER-IP>:8093/v1/state/voicecontrol.0.command?value=Tannenbaum%20an&ack=false
+1. Befehl sprechen (Handy oder Uhr).
+2. Der Text geht per HTTP-`PATCH` über die ioBroker `rest-api` (Port `8093`) an `voicecontrol.0.command`.
+3. Die App liest `voicecontrol.0.status` und zeigt, ob der Befehl ausgeführt wurde.
+
+Welche Befehle was schalten, wird ausschließlich im Adapter `iobroker.voicecontrol` festgelegt.
+
+## Sicherheit
+Die `rest-api` läuft derzeit ohne Anmeldung: Jeder im Netzwerk kann schalten. Für unterwegs VPN verwenden und den Port **nicht** im Router freigeben.

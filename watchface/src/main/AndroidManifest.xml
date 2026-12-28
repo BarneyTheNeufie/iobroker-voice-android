@@ -5,7 +5,7 @@
 
     <application
         android:hasCode="false"
-        android:label="Barney Voice Face">
+        android:label="@string/face_name">
 
         <property
             android:name="com.google.wear.watchface.format.version"

@@ -25,49 +25,23 @@ import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
-
-    private var autoStartVoice by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val settings = WearSettingsStore(this)
 
-        handleAutoVoice(intent)
-
         setContent {
             MaterialTheme {
-                WearVoiceScreen(
-                    settings = settings,
-                    autoStartVoice = autoStartVoice,
-                    onAutoStartConsumed = { autoStartVoice = false }
-                )
+                WearVoiceScreen(settings)
             }
-        }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        handleAutoVoice(intent)
-    }
-
-    private fun handleAutoVoice(intent: Intent?) {
-        if (intent?.getBooleanExtra("AUTO_START_VOICE", false) == true) {
-            intent.removeExtra("AUTO_START_VOICE")
-            autoStartVoice = true
         }
     }
 }
 
 @Composable
-fun WearVoiceScreen(
-    settings: WearSettingsStore,
-    autoStartVoice: Boolean = false,
-    onAutoStartConsumed: () -> Unit = {}
-) {
+fun WearVoiceScreen(settings: WearSettingsStore) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -75,7 +49,6 @@ fun WearVoiceScreen(
     var lastCommand by remember { mutableStateOf("") }
     var currentUrl by remember { mutableStateOf(settings.baseUrl) }
     var currentState by remember { mutableStateOf(settings.stateId) }
-    var shouldFinishAfterVoice by remember { mutableStateOf(false) }
 
     // Holt beim Öffnen der Uhr-App sofort die zuletzt vom Handy gesendete Konfiguration ab
     LaunchedEffect(context) {
@@ -140,34 +113,13 @@ fun WearVoiceScreen(
                 lastCommand = spokenText
                 statusText = "Sende..."
                 scope.launch {
-                    val sendResult = IoBrokerApiClient.sendCommand(
-                        command = spokenText,
-                        baseUrl = currentUrl,
-                        stateId = currentState
-                    )
-                    statusText = sendResult.fold(
-                        onSuccess = { "Gesendet!" },
-                        onFailure = { "Fehler: ${it.message}" }
-                    )
-                    if (shouldFinishAfterVoice) {
-                        delay(1200) // kurze Pause, damit du "Gesendet!" kurz siehst
-                        shouldFinishAfterVoice = false
-                        (context as? Activity)?.finish()
-                    }
+                    statusText = IoBrokerApiClient.sendCommand(spokenText, currentUrl, currentState).message
                 }
             } else {
                 statusText = "Nichts erkannt"
-                if (shouldFinishAfterVoice) {
-                    shouldFinishAfterVoice = false
-                    (context as? Activity)?.finish()
-                }
             }
         } else {
             statusText = "Abgebrochen"
-            if (shouldFinishAfterVoice) {
-                shouldFinishAfterVoice = false
-                (context as? Activity)?.finish()
-            }
         }
     }
 
@@ -184,15 +136,6 @@ fun WearVoiceScreen(
             speechLauncher.launch(intent)
         } catch (e: Exception) {
             statusText = "Keine Spracherkennung"
-        }
-    }
-
-    // Startet die Spracheingabe automatisch, wenn über das Watchface-Logo geöffnet
-    LaunchedEffect(autoStartVoice) {
-        if (autoStartVoice) {
-            shouldFinishAfterVoice = true
-            onAutoStartConsumed()
-            startSpeechInput()
         }
     }
 
