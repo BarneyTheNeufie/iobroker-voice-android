@@ -49,6 +49,7 @@ fun MobileScreen(settings: SettingsStore) {
 
     var statusText by rememberSaveable { mutableStateOf("Antippen und sprechen") }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var typedText by rememberSaveable { mutableStateOf("") }
     var user by rememberSaveable { mutableStateOf(settings.user) }
     val context = LocalContext.current
 
@@ -114,23 +115,38 @@ fun MobileScreen(settings: SettingsStore) {
 
         Text(statusText, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
 
-        Spacer(Modifier.height(48.dp))
+        OutlinedTextField(
+            value = typedText,
+            onValueChange = { typedText = it },
+            label = { Text("Oder als Text eingeben") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Button(
+            onClick = {
+                send(typedText.trim())
+                typedText = ""
+            },
+            enabled = typedText.isNotBlank() && user.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Text senden")
+        }
 
         TextButton(onClick = { showSettings = !showSettings }) {
             Text(if (showSettings) "Einstellungen ausblenden" else "Einstellungen")
         }
 
-        if (showSettings) SettingsSection(settings, onTest = ::send)
+        if (showSettings) SettingsSection(settings)
     }
 }
 
 @Composable
-private fun SettingsSection(settings: SettingsStore, onTest: (String) -> Unit) {
+private fun SettingsSection(settings: SettingsStore) {
     val context = LocalContext.current
 
     var baseUrl by remember { mutableStateOf(settings.baseUrl) }
     var stateId by remember { mutableStateOf(settings.stateId) }
-    var testCommand by remember { mutableStateOf("Test vom Smartphone") }
     var syncText by remember { mutableStateOf("") }
 
     OutlinedTextField(
@@ -165,18 +181,6 @@ private fun SettingsSection(settings: SettingsStore, onTest: (String) -> Unit) {
     }
 
     if (syncText.isNotEmpty()) Text(syncText)
-
-    OutlinedTextField(
-        value = testCommand,
-        onValueChange = { testCommand = it },
-        label = { Text("Test-Befehl (getippt)") },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth()
-    )
-
-    OutlinedButton(onClick = { onTest(testCommand) }, modifier = Modifier.fillMaxWidth()) {
-        Text("Test an ioBroker senden")
-    }
 }
 
 private fun syncToWatch(context: Context, settings: SettingsStore, onResult: (String) -> Unit) {

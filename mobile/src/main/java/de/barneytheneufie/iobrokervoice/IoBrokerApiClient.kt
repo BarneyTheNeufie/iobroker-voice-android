@@ -15,10 +15,9 @@ data class CommandReply(val ok: Boolean, val message: String)
 
 object IoBrokerApiClient {
 
-    /** Hier landet jede Eingabe mit Benutzer, als Grundlage für das spätere Ticketsystem. */
-    private const val REQUEST_STATE = "0_userdata.0.Smartwatch.Anfrage"
+    /** Rückmeldung der Sprachsteuerung, falls die Eingabe dort ankommt. */
+    private const val STATUS_STATE = "voicecontrol.0.status"
     private const val DEVICE = "handy"
-    private val ticketPattern = Regex("""^ticket\b""", RegexOption.IGNORE_CASE)
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(3, TimeUnit.SECONDS)
@@ -52,25 +51,32 @@ object IoBrokerApiClient {
                 }
                 val note = if (logged == 200) "" else " (Benutzer nicht gespeichert)"
 
-                val statusUrl = if (id.endsWith(".command")) base + id.removeSuffix(".command") + ".status" else null
-                val before = statusUrl?.let { readState(it) }?.optLong("ts") ?: 0L
+                if (user.isBlank()) return@withContext CommandReply(false, "Bitte zuerst den Benutzer wählen")
 
-                val code = writeState(base + id, text)
+                // Alles geht unverändert in einen Datenpunkt. Was damit passiert, entscheidet ioBroker.
+                val entry = JSONObject()
+                    .put("user", user)
+                    .put("device", DEVICE)
+                    .put("text", text)
+                    .put("ts", System.currentTimeMillis())
+
+                val statusUrl = base + STATUS_STATE
+                val before = readState(statusUrl)?.optLong("ts") ?: 0L
+
+                val code = writeState(base + id, entry.toString())
+                if (code == 404) return@withContext CommandReply(false, "Datenpunkt fehlt in ioBroker")
                 if (code != 200) return@withContext CommandReply(false, "Fehler: HTTP $code")
 
-                if (statusUrl == null) return@withContext CommandReply(true, "Gesendet$note")
-
-                // Auf die Rückmeldung des Adapters warten
-                repeat(8) {
+                // Kurz auf die Sprachsteuerung warten. Antwortet sie nicht, gilt die Eingabe als gesendet.
+                repeat(6) {
                     delay(300)
                     val state = readState(statusUrl)
                     val status = state?.optString("val").orEmpty()
                     if (state != null && state.optLong("ts") != before && status.contains("\"$text\"")) {
-                        val reply = toReply(status)
-                        return@withContext reply.copy(message = reply.message + note)
+                        return@withContext toReply(status)
                     }
                 }
-                CommandReply(false, "Gesendet, aber keine Antwort vom Adapter")
+                CommandReply(true, "Gesendet")
             } catch (e: Exception) {
                 CommandReply(false, "Fehler: ${e.message}")
             }

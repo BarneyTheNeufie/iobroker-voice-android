@@ -16,23 +16,32 @@ Eigenes Android-Studio-Projekt zur schnellen Sprachsteuerung eines ioBroker-Smar
 Unter **Build Variants** beim Modul `watchface` `vollDebug` oder `klassikDebug` wählen und starten. Beide können gleichzeitig auf der Uhr installiert sein.
 
 ## Funktionsweise
-1. Befehl sprechen (Handy oder Uhr).
-2. Der Text geht per HTTP-`PATCH` über die ioBroker `rest-api` (Port `8093`) an `voicecontrol.0.command`.
-3. Die App liest `voicecontrol.0.status` und zeigt, ob der Befehl ausgeführt wurde.
-
-Welche Befehle was schalten, wird ausschließlich im Adapter `iobroker.voicecontrol` festgelegt.
-
-## Benutzer und Datenpunkte
-Der Benutzer (Bettina oder Rüdiger) wird in der Handy-App gewählt und an die Uhr übertragen.
+1. Eingabe sprechen (Handy oder Uhr) oder am Handy als Text eintippen.
+2. Die App schreibt sie unverändert per HTTP-`PATCH` über die ioBroker `rest-api` (Port `8093`) in **einen** Datenpunkt.
+3. ioBroker entscheidet, was damit passiert. Die Apps kennen keine Befehls- oder Schlüsselwörter.
 
 | Datenpunkt | Inhalt |
 | :--- | :--- |
-| `0_userdata.0.Smartwatch.Anfrage` | Jede Eingabe als JSON: `{"user":"Rüdiger","device":"handy","type":"befehl","text":"Tannenbaum aus","ts":1798532400000}` |
-| `voicecontrol.0.command` | Nur Befehle (reiner Text) |
+| `0_userdata.0.Smartwatch.Anfrage` | `{"user":"Rüdiger","device":"handy","text":"Tannenbaum aus","ts":1798532400000}` |
 
-`device` ist `handy` oder `watch`. `type` ist `ticket`, wenn die Eingabe mit dem Wort "Ticket" beginnt; sie wird dann nicht an `voicecontrol.0.command` geschickt. `ts` ist die Zeit in Millisekunden.
+`user` ist `Bettina` oder `Rüdiger` (Auswahl in der Handy-App), `device` ist `handy` oder `watch`, `ts` die Zeit in Millisekunden.
+Der Datenpunkt (Typ Zeichenkette) muss einmal in ioBroker angelegt werden.
 
-Der Datenpunkt `0_userdata.0.Smartwatch.Anfrage` (Typ Zeichenkette) muss einmal in ioBroker angelegt werden.
+Antwortet `voicecontrol.0.status` auf die Eingabe, zeigt die App das Ergebnis an, sonst "Gesendet".
+
+### Weiterleitung an die Sprachsteuerung
+Skript für den ioBroker-Adapter `javascript`:
+
+```js
+on({ id: '0_userdata.0.Smartwatch.Anfrage', change: 'any' }, (obj) => {
+    try {
+        const anfrage = JSON.parse(obj.state.val);
+        setState('voicecontrol.0.command', anfrage.text, false);
+    } catch (e) {
+        log('Ungültige Anfrage: ' + e.message, 'warn');
+    }
+});
+```
 
 ## Sicherheit
 Die `rest-api` läuft derzeit ohne Anmeldung: Jeder im Netzwerk kann schalten. Für unterwegs VPN verwenden und den Port **nicht** im Router freigeben.

@@ -17,7 +17,7 @@ class WearSettingsStore(context: Context) {
 
     var stateId: String
         get() = prefs.getString(KEY_STATE_ID, DEFAULT_STATE_ID)
-            ?.takeUnless { it == OLD_STATE_ID } ?: DEFAULT_STATE_ID
+            ?.takeUnless { it in OLD_STATE_IDS } ?: DEFAULT_STATE_ID
         set(value) {
             prefs.edit().putString(KEY_STATE_ID, value.trim()).apply()
         }
@@ -52,7 +52,10 @@ class WearSettingsStore(context: Context) {
 
         // Übergangs-Defaults, bis das Handy erstmals synchronisiert
         const val DEFAULT_BASE_URL = "http://192.168.1.246:8093"
-        const val DEFAULT_STATE_ID = "voicecontrol.0.command"
-        private const val OLD_STATE_ID = "0_userdata.0.Smartwatch.Sprachbefehl_Watch"
+        const val DEFAULT_STATE_ID = "0_userdata.0.Smartwatch.Anfrage"
+        private val OLD_STATE_IDS = listOf(
+            "voicecontrol.0.command",
+            "0_userdata.0.Smartwatch.Sprachbefehl_Watch"
+        )
     }
 }
