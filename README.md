@@ -22,5 +22,17 @@ Unter **Build Variants** beim Modul `watchface` `vollDebug` oder `klassikDebug` 
 
 Welche Befehle was schalten, wird ausschließlich im Adapter `iobroker.voicecontrol` festgelegt.
 
+## Benutzer und Datenpunkte
+Der Benutzer (Bettina oder Rüdiger) wird in der Handy-App gewählt und an die Uhr übertragen.
+
+| Datenpunkt | Inhalt |
+| :--- | :--- |
+| `0_userdata.0.Smartwatch.Anfrage` | Jede Eingabe als JSON: `{"user":"Rüdiger","device":"handy","type":"befehl","text":"Tannenbaum aus","ts":1798532400000}` |
+| `voicecontrol.0.command` | Nur Befehle (reiner Text) |
+
+`device` ist `handy` oder `watch`. `type` ist `ticket`, wenn die Eingabe mit dem Wort "Ticket" beginnt; sie wird dann nicht an `voicecontrol.0.command` geschickt. `ts` ist die Zeit in Millisekunden.
+
+Der Datenpunkt `0_userdata.0.Smartwatch.Anfrage` (Typ Zeichenkette) muss einmal in ioBroker angelegt werden.
+
 ## Sicherheit
 Die `rest-api` läuft derzeit ohne Anmeldung: Jeder im Netzwerk kann schalten. Für unterwegs VPN verwenden und den Port **nicht** im Router freigeben.

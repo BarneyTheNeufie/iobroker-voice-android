@@ -67,7 +67,7 @@ class VoiceLaunchActivity : ComponentActivity() {
     private fun send(command: String) {
         statusView.text = "Sende..."
         lifecycleScope.launch {
-            val reply = IoBrokerApiClient.sendCommand(command, settings.baseUrl, settings.stateId)
+            val reply = IoBrokerApiClient.sendCommand(command, settings.baseUrl, settings.stateId, settings.user)
             show("$command\n\n${reply.message}", reply.ok)
         }
     }

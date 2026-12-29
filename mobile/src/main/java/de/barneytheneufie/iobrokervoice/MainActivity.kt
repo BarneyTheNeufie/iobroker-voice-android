@@ -2,6 +2,7 @@ package de.barneytheneufie.iobrokervoice
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.speech.RecognizerIntent
@@ -48,11 +49,13 @@ fun MobileScreen(settings: SettingsStore) {
 
     var statusText by rememberSaveable { mutableStateOf("Antippen und sprechen") }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var user by rememberSaveable { mutableStateOf(settings.user) }
+    val context = LocalContext.current
 
     fun send(command: String) {
         statusText = "Sende..."
         scope.launch {
-            val reply = IoBrokerApiClient.sendCommand(command, settings.baseUrl, settings.stateId)
+            val reply = IoBrokerApiClient.sendCommand(command, settings.baseUrl, settings.stateId, user)
             statusText = "\"$command\"\n${reply.message}"
         }
     }
@@ -75,7 +78,21 @@ fun MobileScreen(settings: SettingsStore) {
     ) {
         Text("ioBroker Voice", style = MaterialTheme.typography.headlineSmall)
 
-        Spacer(Modifier.height(48.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsStore.USERS.forEach { name ->
+                FilterChip(
+                    selected = user == name,
+                    onClick = {
+                        user = name
+                        settings.user = name
+                        syncToWatch(context, settings) {}
+                    },
+                    label = { Text(name) }
+                )
+            }
+        }
+
+        Spacer(Modifier.height(32.dp))
 
         Button(
             onClick = {
@@ -139,16 +156,8 @@ private fun SettingsSection(settings: SettingsStore, onTest: (String) -> Unit) {
             baseUrl = settings.baseUrl
             stateId = settings.stateId
 
-            val request = PutDataMapRequest.create("/iobroker_config").apply {
-                dataMap.putString("base_url", settings.baseUrl)
-                dataMap.putString("state_id", settings.stateId)
-                dataMap.putLong("updated_at", System.currentTimeMillis())
-            }.asPutDataRequest().setUrgent()
-
             syncText = "Speichere & sende an Uhr..."
-            Wearable.getDataClient(context).putDataItem(request)
-                .addOnSuccessListener { syncText = "Gespeichert & an Uhr gesendet." }
-                .addOnFailureListener { syncText = "Gespeichert (Sync-Fehler: ${it.message})" }
+            syncToWatch(context, settings) { syncText = it }
         },
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -168,4 +177,17 @@ private fun SettingsSection(settings: SettingsStore, onTest: (String) -> Unit) {
     OutlinedButton(onClick = { onTest(testCommand) }, modifier = Modifier.fillMaxWidth()) {
         Text("Test an ioBroker senden")
     }
+}
+
+private fun syncToWatch(context: Context, settings: SettingsStore, onResult: (String) -> Unit) {
+    val request = PutDataMapRequest.create("/iobroker_config").apply {
+        dataMap.putString("base_url", settings.baseUrl)
+        dataMap.putString("state_id", settings.stateId)
+        dataMap.putString("user", settings.user)
+        dataMap.putLong("updated_at", System.currentTimeMillis())
+    }.asPutDataRequest().setUrgent()
+
+    Wearable.getDataClient(context).putDataItem(request)
+        .addOnSuccessListener { onResult("Gespeichert & an Uhr gesendet.") }
+        .addOnFailureListener { onResult("Gespeichert (Sync-Fehler: ${it.message})") }
 }

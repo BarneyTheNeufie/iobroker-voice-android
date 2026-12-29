@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,6 +50,7 @@ fun WearVoiceScreen(settings: WearSettingsStore) {
     var lastCommand by remember { mutableStateOf("") }
     var currentUrl by remember { mutableStateOf(settings.baseUrl) }
     var currentState by remember { mutableStateOf(settings.stateId) }
+    var currentUser by remember { mutableStateOf(settings.user) }
 
     // Holt beim Öffnen der Uhr-App sofort die zuletzt vom Handy gesendete Konfiguration ab
     LaunchedEffect(context) {
@@ -67,6 +69,10 @@ fun WearVoiceScreen(settings: WearSettingsStore) {
                     if (!newState.isNullOrBlank()) {
                         settings.stateId = newState
                         currentState = settings.stateId
+                    }
+                    dataMap.getString("user")?.takeIf { it.isNotBlank() }?.let {
+                        settings.user = it
+                        currentUser = it
                     }
                     statusText = "Config geladen!"
                 }
@@ -92,6 +98,10 @@ fun WearVoiceScreen(settings: WearSettingsStore) {
                         settings.stateId = newState
                         currentState = settings.stateId
                     }
+                    dataMap.getString("user")?.takeIf { it.isNotBlank() }?.let {
+                        settings.user = it
+                        currentUser = it
+                    }
                     statusText = "Config aktualisiert!"
                 }
             }
@@ -113,7 +123,7 @@ fun WearVoiceScreen(settings: WearSettingsStore) {
                 lastCommand = spokenText
                 statusText = "Sende..."
                 scope.launch {
-                    statusText = IoBrokerApiClient.sendCommand(spokenText, currentUrl, currentState).message
+                    statusText = IoBrokerApiClient.sendCommand(spokenText, currentUrl, currentState, currentUser).message
                 }
             } else {
                 statusText = "Nichts erkannt"
@@ -147,10 +157,18 @@ fun WearVoiceScreen(settings: WearSettingsStore) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            // Antippen wechselt den Benutzer, falls die Übertragung vom Handy fehlt
             Text(
-                text = "ioBroker Voice",
+                text = currentUser.ifBlank { "Benutzer wählen" },
                 style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .clickable {
+                        val users = WearSettingsStore.USERS
+                        currentUser = users[(users.indexOf(currentUser) + 1) % users.size]
+                        settings.user = currentUser
+                    }
+                    .padding(6.dp)
             )
 
             Spacer(modifier = Modifier.height(10.dp))

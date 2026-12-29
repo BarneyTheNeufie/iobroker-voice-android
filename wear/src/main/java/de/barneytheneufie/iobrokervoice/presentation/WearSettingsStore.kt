@@ -31,12 +31,21 @@ class WearSettingsStore(context: Context) {
                     val map = DataMapItem.fromDataItem(item).dataMap
                     map.getString("base_url")?.takeIf { it.isNotBlank() }?.let { baseUrl = it }
                     map.getString("state_id")?.takeIf { it.isNotBlank() }?.let { stateId = it }
+                    map.getString("user")?.takeIf { it.isNotBlank() }?.let { user = it }
                 }
                 items.release()
             }
     }
 
+    /** Wer spricht: "Bettina" oder "Rüdiger", leer solange nicht gewählt. */
+    var user: String
+        get() = prefs.getString("user", "") ?: ""
+        set(value) {
+            prefs.edit().putString("user", value).apply()
+        }
+
     companion object {
+        val USERS = listOf("Bettina", "Rüdiger")
         private const val PREFS_NAME = "iobroker_wear_prefs"
         private const val KEY_BASE_URL = "base_url"
         private const val KEY_STATE_ID = "state_id"

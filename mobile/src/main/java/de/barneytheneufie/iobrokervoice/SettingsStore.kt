@@ -19,7 +19,15 @@ class SettingsStore(context: Context) {
             prefs.edit().putString(KEY_STATE_ID, value.trim()).apply()
         }
 
+    /** Wer spricht: "Bettina" oder "Rüdiger", leer solange nicht gewählt. */
+    var user: String
+        get() = prefs.getString("user", "") ?: ""
+        set(value) {
+            prefs.edit().putString("user", value).apply()
+        }
+
     companion object {
+        val USERS = listOf("Bettina", "Rüdiger")
         private const val PREFS_NAME = "iobroker_voice_prefs"
         private const val KEY_BASE_URL = "base_url"
         private const val KEY_STATE_ID = "state_id"
