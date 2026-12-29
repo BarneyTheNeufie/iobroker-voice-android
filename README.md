@@ -1,11 +1,11 @@
 # ioBroker Voice (Android & Wear OS)
 
-Eigenes Android-Studio-Projekt zur schnellen Sprachsteuerung eines ioBroker-Smart-Homes direkt vom Handgelenk (u. a. Samsung Galaxy Watch 6 / Watch 8). Die App sendet Sprachbefehle per HTTP-`GET` über die ioBroker `rest-api` an den passenden Adapter [iobroker.voicecontrol](https://github.com/BarneyTheNeufie/iobroker.voicecontrol).
+Sprach- und Texteingabe für ein ioBroker-Smart-Home vom Handy und von der Galaxy Watch (Watch 5 und Watch 8) über die ioBroker `rest-api`.
 
 ## Aktueller Stand
 * **Version:** `1.0`
-* **Kompatibilität Wear OS:** ab API 30 (`minSdk = 30`, z. B. Galaxy Watch 6 / Watch 8)
-* **Standard-Datenpunkt:** `voicecontrol.0.command`
+* **Kompatibilität Wear OS:** App ab API 30, Watchfaces ab API 34
+* **Datenpunkt:** `0_userdata.0.Smartwatch.Anfrage`
 
 ## Module
 * **`mobile`** – Handy-App: Mikrofon auf dem Barney-Logo und Textfeld. Der Name wird angezeigt und nur unter "Einstellungen" geändert.
@@ -41,6 +41,13 @@ on({ id: '0_userdata.0.Smartwatch.Anfrage', change: 'any' }, (obj) => {
         log('Ungültige Anfrage: ' + e.message, 'warn');
     }
 });
+```
+
+## Aufruf aus der Visualisierung
+Der Link `iobrokervoice://sprechen` öffnet auf dem Handy die App direkt im Aufnahmemodus:
+
+```html
+<a href="iobrokervoice://sprechen">Spracheingabe</a>
 ```
 
 ## Sicherheit

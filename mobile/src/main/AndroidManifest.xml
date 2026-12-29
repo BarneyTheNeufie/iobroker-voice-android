@@ -25,11 +25,21 @@
             android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/Theme.IoBrokerVoice"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- iobrokervoice://sprechen öffnet die App direkt im Aufnahmemodus, z. B. aus der VIS -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="iobrokervoice" android:host="sprechen" />
             </intent-filter>
         </activity>
     </application>

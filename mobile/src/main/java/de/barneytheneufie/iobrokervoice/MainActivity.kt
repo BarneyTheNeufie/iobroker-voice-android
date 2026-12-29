@@ -36,15 +36,28 @@ import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+
+    /** Zählt die Aufrufe über iobrokervoice://sprechen, jeder startet eine Aufnahme. */
+    private var recordRequest by mutableIntStateOf(0)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (isRecordLink(intent)) recordRequest++
+    }
+
+    private fun isRecordLink(intent: Intent?) = intent?.data?.scheme == "iobrokervoice"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val settings = SettingsStore(this)
+        // Beim Drehen des Handys nicht erneut aufnehmen
+        if (savedInstanceState == null && isRecordLink(intent)) recordRequest++
 
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    MobileScreen(settings)
+                    MobileScreen(settings, recordRequest)
                 }
             }
         }
@@ -52,7 +65,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MobileScreen(settings: SettingsStore) {
+fun MobileScreen(settings: SettingsStore, recordRequest: Int) {
     val scope = rememberCoroutineScope()
 
     var statusText by rememberSaveable { mutableStateOf("Antippen und sprechen") }
@@ -135,6 +148,10 @@ fun MobileScreen(settings: SettingsStore) {
         } else {
             permission.launch(Manifest.permission.RECORD_AUDIO)
         }
+    }
+
+    LaunchedEffect(recordRequest) {
+        if (recordRequest > 0 && !listening) onLogoTap()
     }
 
     Column(
