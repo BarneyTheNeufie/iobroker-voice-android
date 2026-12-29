@@ -1,15 +1,20 @@
 package de.barneytheneufie.iobrokervoice
 
+import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,10 +24,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.launch
@@ -48,7 +56,7 @@ fun MobileScreen(settings: SettingsStore) {
     val scope = rememberCoroutineScope()
 
     var statusText by rememberSaveable { mutableStateOf("Antippen und sprechen") }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(settings.user.isBlank()) }
     var typedText by rememberSaveable { mutableStateOf("") }
     var user by rememberSaveable { mutableStateOf(settings.user) }
     val context = LocalContext.current
@@ -61,11 +69,72 @@ fun MobileScreen(settings: SettingsStore) {
         }
     }
 
-    val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    val recognizer = remember { VoiceRecognizer(context) }
+    var listening by remember { mutableStateOf(false) }
+    var recognized by remember { mutableStateOf(false) }
+    var level by remember { mutableFloatStateOf(0f) }
+    DisposableEffect(Unit) {
+        // Beim Start an die Uhr übertragen, damit sie den Namen sicher kennt
+        if (settings.user.isNotBlank()) syncToWatch(context, settings) {}
+        onDispose { recognizer.stop() }
+    }
+
+    fun onSpoken(text: String) {
+        recognized = true
+        send(text)
+    }
+
+    val dialog = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val spoken = result.data
             ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             ?.firstOrNull().orEmpty().trim()
-        if (result.resultCode == Activity.RESULT_OK && spoken.isNotEmpty()) send(spoken)
+        if (result.resultCode == Activity.RESULT_OK && spoken.isNotEmpty()) onSpoken(spoken)
+    }
+
+    fun useDialog() {
+        try {
+            dialog.launch(VoiceRecognizer.intent())
+        } catch (e: ActivityNotFoundException) {
+            statusText = "Keine Spracherkennung installiert"
+        }
+    }
+
+    fun listen() {
+        recognized = false
+        if (!recognizer.isAvailable()) {
+            useDialog()
+            return
+        }
+        listening = true
+        statusText = "Ich höre..."
+        recognizer.start(
+            onLevel = { level = it },
+            onText = {
+                listening = false
+                onSpoken(it)
+            },
+            onError = { error ->
+                listening = false
+                if (VoiceRecognizer.nothingHeard(error)) statusText = "Nichts verstanden"
+                else useDialog()
+            }
+        )
+    }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) listen() else statusText = "Mikrofon nicht erlaubt"
+    }
+
+    fun onLogoTap() {
+        if (listening) {
+            listening = false
+            recognizer.stop()
+            statusText = "Abgebrochen"
+        } else if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            listen()
+        } else {
+            permission.launch(Manifest.permission.RECORD_AUDIO)
+        }
     }
 
     Column(
@@ -79,38 +148,47 @@ fun MobileScreen(settings: SettingsStore) {
     ) {
         Text("ioBroker Voice", style = MaterialTheme.typography.headlineSmall)
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SettingsStore.USERS.forEach { name ->
-                FilterChip(
-                    selected = user == name,
-                    onClick = {
-                        user = name
-                        settings.user = name
-                        syncToWatch(context, settings) {}
-                    },
-                    label = { Text(name) }
-                )
-            }
-        }
+        Text(
+            user.ifBlank { "Bitte unten den Namen wählen" },
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
 
         Spacer(Modifier.height(32.dp))
 
-        Button(
-            onClick = {
-                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE")
-                    .putExtra(RecognizerIntent.EXTRA_PROMPT, "Befehl sprechen...")
-                try {
-                    speech.launch(intent)
-                } catch (e: ActivityNotFoundException) {
-                    statusText = "Keine Spracherkennung installiert"
-                }
-            },
-            shape = CircleShape,
-            modifier = Modifier.size(180.dp)
+        val ringColor = when {
+            listening -> Color(0xFFFF5252)
+            recognized -> Color(0xFF4CAF50)
+            else -> Color.Transparent
+        }
+        Box(
+            modifier = Modifier
+                .size(260.dp)
+                .scale(1f + if (listening) level * 0.08f else 0f)
+                .border(6.dp, ringColor, CircleShape)
+                .padding(8.dp)
+                .clip(CircleShape)
+                .clickable(onClickLabel = "Sprechen") { onLogoTap() },
+            contentAlignment = Alignment.Center
         ) {
-            Text("🎤", fontSize = 64.sp)
+            Image(
+                painter = painterResource(if (recognized) R.drawable.logo_gruen else R.drawable.logo_blau),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .background(Color(0x99000000), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_mic),
+                    contentDescription = "Sprechen",
+                    tint = Color.White,
+                    modifier = Modifier.size(64.dp)
+                )
+            }
         }
 
         Text(statusText, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -137,7 +215,23 @@ fun MobileScreen(settings: SettingsStore) {
             Text(if (showSettings) "Einstellungen ausblenden" else "Einstellungen")
         }
 
-        if (showSettings) SettingsSection(settings)
+        if (showSettings) {
+            Text("Wer benutzt dieses Handy?", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SettingsStore.USERS.forEach { name ->
+                    FilterChip(
+                        selected = user == name,
+                        onClick = {
+                            user = name
+                            settings.user = name
+                            syncToWatch(context, settings) {}
+                        },
+                        label = { Text(name) }
+                    )
+                }
+            }
+            SettingsSection(settings)
+        }
     }
 }
 

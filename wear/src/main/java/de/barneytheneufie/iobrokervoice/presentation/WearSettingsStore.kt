@@ -23,7 +23,7 @@ class WearSettingsStore(context: Context) {
         }
 
     /** Übernimmt die zuletzt vom Handy gesendete Konfiguration. */
-    fun refreshFromPhone(context: Context) {
+    fun refreshFromPhone(context: Context, onDone: () -> Unit = {}) {
         Wearable.getDataClient(context)
             .getDataItems(Uri.parse("wear://*/iobroker_config"))
             .addOnSuccessListener { items ->
@@ -35,9 +35,10 @@ class WearSettingsStore(context: Context) {
                 }
                 items.release()
             }
+            .addOnCompleteListener { onDone() }
     }
 
-    /** Wer spricht: "Bettina" oder "Rüdiger", leer solange nicht gewählt. */
+    /** Wer spricht. Wird ausschließlich vom Handy übernommen. */
     var user: String
         get() = prefs.getString("user", "") ?: ""
         set(value) {
@@ -45,7 +46,6 @@ class WearSettingsStore(context: Context) {
         }
 
     companion object {
-        val USERS = listOf("Bettina", "Rüdiger")
         private const val PREFS_NAME = "iobroker_wear_prefs"
         private const val KEY_BASE_URL = "base_url"
         private const val KEY_STATE_ID = "state_id"

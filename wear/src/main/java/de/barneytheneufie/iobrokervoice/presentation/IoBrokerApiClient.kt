@@ -33,7 +33,7 @@ object IoBrokerApiClient {
                 val base = baseUrl.trim().trimEnd('/') + "/v1/state/"
                 val id = stateId.trim().trim('"')
                 val text = command.trim()
-                if (user.isBlank()) return@withContext CommandReply(false, "Bitte zuerst den Benutzer wählen")
+                if (user.isBlank()) return@withContext CommandReply(false, "Bitte am Handy den Namen wählen")
 
                 // Alles geht unverändert in einen Datenpunkt. Was damit passiert, entscheidet ioBroker.
                 val entry = JSONObject()

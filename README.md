@@ -8,8 +8,8 @@ Eigenes Android-Studio-Projekt zur schnellen Sprachsteuerung eines ioBroker-Smar
 * **Standard-Datenpunkt:** `voicecontrol.0.command`
 
 ## Module
-* **`mobile`** – Handy-App mit großem Sprachbutton; unter "Einstellungen" werden ioBroker-URL und Datenpunkt gesetzt und an die Uhr übertragen.
-* **`wear`** – Uhr-App. Ein Tipp auf das Logo im Watchface startet direkt die Spracheingabe, danach kurze Rückmeldung mit Vibration (1x = ausgeführt, 2x = nicht ausgeführt).
+* **`mobile`** – Handy-App: Mikrofon auf dem Barney-Logo und Textfeld. Der Name wird angezeigt und nur unter "Einstellungen" geändert.
+* **`wear`** – Uhr-App: Logo-Tipp startet die Aufnahme ohne Google-Fenster (roter Ring = Aufnahme, grünes Logo = erkannt). Der Name kommt immer vom Handy.
 * **`watchface`** – Zwei Zifferblätter als Build-Varianten: `voll` (Wetter und Sensoren) und `klassik`.
 
 ## Bauen in Android Studio
@@ -24,7 +24,7 @@ Unter **Build Variants** beim Modul `watchface` `vollDebug` oder `klassikDebug` 
 | :--- | :--- |
 | `0_userdata.0.Smartwatch.Anfrage` | `{"user":"Rüdiger","device":"handy","text":"Tannenbaum aus","ts":1798532400000}` |
 
-`user` ist `Bettina` oder `Rüdiger` (Auswahl in der Handy-App), `device` ist `handy` oder `watch`, `ts` die Zeit in Millisekunden.
+`user` ist `Bettina` oder `Rüdiger` (Einstellungen der Handy-App), `device` ist `handy` oder `watch`, `ts` die Zeit in Millisekunden.
 Der Datenpunkt (Typ Zeichenkette) muss einmal in ioBroker angelegt werden.
 
 Antwortet `voicecontrol.0.status` auf die Eingabe, zeigt die App das Ergebnis an, sonst "Gesendet".
