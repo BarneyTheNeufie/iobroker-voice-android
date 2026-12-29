@@ -35,24 +35,6 @@ object IoBrokerApiClient {
                 val text = command.trim()
                 if (user.isBlank()) return@withContext CommandReply(false, "Bitte zuerst den Benutzer wählen")
 
-                val isTicket = ticketPattern.containsMatchIn(text)
-                val entry = JSONObject()
-                    .put("user", user)
-                    .put("device", DEVICE)
-                    .put("type", if (isTicket) "ticket" else "befehl")
-                    .put("text", text)
-                    .put("ts", System.currentTimeMillis())
-                val logged = writeState(base + REQUEST_STATE, entry.toString())
-
-                // Tickets gehen nicht an die Sprachsteuerung, damit nichts geschaltet wird
-                if (isTicket) {
-                    return@withContext if (logged == 200) CommandReply(true, "Ticket übergeben")
-                    else CommandReply(false, "Ticket nicht gesendet: HTTP $logged")
-                }
-                val note = if (logged == 200) "" else " (Benutzer nicht gespeichert)"
-
-                if (user.isBlank()) return@withContext CommandReply(false, "Bitte zuerst den Benutzer wählen")
-
                 // Alles geht unverändert in einen Datenpunkt. Was damit passiert, entscheidet ioBroker.
                 val entry = JSONObject()
                     .put("user", user)
