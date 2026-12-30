@@ -8,6 +8,7 @@
     <string name="slot_kreis_links">Kreis links</string>
     <string name="slot_kreis_rechts">Kreis rechts</string>
     <string name="slot_datum">Datum</string>
+    <string name="slot_blau">Blauer Bogen (Regen)</string>
     <string name="cfg_balken">Farbe Balken und Symbole</string>
     <string name="cfg_zeit">Farbe Uhrzeit</string>
     <string name="cfg_text">Farbe Texte</string>

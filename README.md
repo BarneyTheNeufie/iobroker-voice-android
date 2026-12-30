@@ -10,10 +10,10 @@ Sprach- und Texteingabe für ein ioBroker-Smart-Home vom Handy und von der Galax
 ## Module
 * **`mobile`** – Handy-App: Mikrofon auf dem Barney-Logo und Textfeld. Der Name wird angezeigt und nur unter "Einstellungen" geändert.
 * **`wear`** – Uhr-App: Logo-Tipp startet die Aufnahme ohne Google-Fenster (roter Ring = Aufnahme, grünes Logo = erkannt). Der Name kommt immer vom Handy.
-* **`watchface`** – Zwei Zifferblätter als Build-Varianten: `voll` (Wetter und Sensoren) und `klassik`.
+* **`watchface`** – Zwei Zifferblätter als Build-Varianten: `blau` ("Barney Blau") und `bunt` ("Barney Bunt").
 
 ## Bauen in Android Studio
-Unter **Build Variants** beim Modul `watchface` `vollDebug` oder `klassikDebug` wählen und starten. Beide können gleichzeitig auf der Uhr installiert sein.
+Unter **Build Variants** beim Modul `watchface` `blauDebug` oder `buntDebug` wählen und starten. Beide können gleichzeitig auf der Uhr installiert sein.
 
 ## Funktionsweise
 1. Eingabe sprechen (Handy oder Uhr) oder am Handy als Text eintippen.

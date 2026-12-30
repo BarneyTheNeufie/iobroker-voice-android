@@ -18,12 +18,12 @@ android {
     // Zwei Zifferblätter = zwei installierbare APKs
     flavorDimensions += "face"
     productFlavors {
-        create("voll") {
+        create("blau") {
             dimension = "face"
         }
-        create("klassik") {
+        create("bunt") {
             dimension = "face"
-            applicationIdSuffix = ".klassik"
+            applicationIdSuffix = ".bunt"
         }
     }
 
