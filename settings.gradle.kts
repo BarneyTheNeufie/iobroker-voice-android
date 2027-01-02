@@ -26,3 +26,4 @@ rootProject.name = "ioBroker Voice"
 include(":mobile")
 include(":wear")
 include(":watchface")
+include(":tablet")
